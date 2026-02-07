@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#D70A17">
+    <meta name="description" content="Додо Помощник - учет замесов и заработка">
+    <title>Додо Помощник</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192x192.png">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <!-- Страница логина -->
+        <div id="loginPage" class="auth-page">
+            <div class="auth-container">
+                <div class="auth-logo">
+                    <span class="auth-icon">🍕</span>
+                    <h1>Додо Помощник</h1>
+                </div>
+                
+                <div class="auth-tabs">
+                    <button class="auth-tab active" data-auth="login">Вход</button>
+                    <button class="auth-tab" data-auth="register">Регистрация</button>
+                </div>
+                
+                <!-- Форма входа -->
+                <form id="loginForm" class="auth-form active">
+                    <div class="form-group">
+                        <label>Логин или Email</label>
+                        <input type="text" id="loginUsername" required placeholder="Введите логин или email">
+                    </div>
+                    <div class="form-group">
+                        <label>Пароль</label>
+                        <input type="password" id="loginPassword" required placeholder="Введите пароль">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Войти</button>
+                </form>
+                
+                <!-- Форма регистрации -->
+                <form id="registerForm" class="auth-form">
+                    <div class="form-group">
+                        <label>Ваше имя</label>
+                        <input type="text" id="regName" required placeholder="Как вас зовут">
+                    </div>
+                    <div class="form-group">
+                        <label>Логин</label>
+                        <input type="text" id="regUsername" required placeholder="Придумайте логин">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="regEmail" required placeholder="Ваш email">
+                    </div>
+                    <div class="form-group">
+                        <label>Пароль</label>
+                        <input type="password" id="regPassword" required placeholder="Придумайте пароль" minlength="4">
+                    </div>
+                    <div class="form-group">
+                        <label>Код администратора (необязательно)</label>
+                        <input type="text" id="regAdminCode" placeholder="Оставьте пустым для роли пользователя">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Зарегистрироваться</button>
+                </form>
+                
+                <div class="auth-info">
+                    <p>🔒 Данные хранятся локально на вашем устройстве</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Основное приложение -->
+        <div id="mainApp" style="display: none;">
+            <!-- Верхняя панель -->
+            <header class="header">
+                <div class="header-content">
+                    <div class="logo">
+                        <span class="logo-icon">🍕</span>
+                        <h1>Додо Помощник</h1>
+                    </div>
+                    <div class="header-right">
+                        <div class="user-info" id="headerUserInfo">
+                            <span class="user-avatar" id="headerAvatar">👤</span>
+                            <span class="user-name" id="headerUserName">Пользователь</span>
+                        </div>
+                        <button class="btn-logout" id="logoutBtn" title="Выйти">🚪</button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Навигация -->
+            <nav class="bottom-nav">
+                <button class="nav-btn active" data-page="dashboard">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-label">Главная</span>
+                </button>
+                <button class="nav-btn" data-page="batches">
+                    <span class="nav-icon">🍕</span>
+                    <span class="nav-label">Замесы</span>
+                </button>
+                <button class="nav-btn" data-page="profile">
+                    <span class="nav-icon">👤</span>
+                    <span class="nav-label">Кабинет</span>
+                </button>
+                <button class="nav-btn admin-only" data-page="admin" style="display: none;">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-label">Админ</span>
+                </button>
+            </nav>
+
+            <!-- Страницы -->
+            <main class="main-content">
+                <!-- Главная страница -->
+                <section class="page active" id="dashboard">
+                    <div class="container">
+                        <div class="welcome-card">
+                            <h2>Добро пожаловать, <span id="welcomeName">!</span></h2>
+                            <p id="welcomeMessage">Сегодня отличный день для работы!</p>
+                        </div>
+
+                        <!-- Статистика за день -->
+                        <div class="card">
+                            <h2 class="card-title">СЕГОДНЯ, <span id="todayDate"></span></h2>
+                            
+                            <div class="today-summary">
+                                <div class="summary-item">
+                                    <span class="summary-value" id="todayBatches">0</span>
+                                    <span class="summary-label">Замесов</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="summary-value" id="todayEarnings">0 ₽</span>
+                                    <span class="summary-label">Заработок</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Быстрые действия -->
+                        <div class="quick-actions">
+                            <button class="quick-btn" id="goToBatches">
+                                <span class="quick-icon">➕</span>
+                                <span>Добавить замесы</span>
+                            </button>
+                            <button class="quick-btn" id="goToHistory">
+                                <span class="quick-icon">📅</span>
+                                <span>История</span>
+                            </button>
+                            <button class="quick-btn" id="goToProfile">
+                                <span class="quick-icon">👤</span>
+                                <span>Кабинет</span>
+                            </button>
+                            <button class="quick-btn admin-only" id="goToAdmin">
+                                <span class="quick-icon">📊</span>
+                                <span>Админ-панель</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Страница замесов -->
+                <section class="page" id="batches">
+                    <div class="container">
+                        <div class="card">
+                            <h2 class="card-title">УЧЕТ ЗАМЕСОВ</h2>
+                            <p class="card-subtitle" id="batchesDate">Сегодня</p>
+                            
+                            <div class="batches-grid">
+                                <div class="batch-item" data-size="20">
+                                    <div class="batch-size">20 см</div>
+                                    <div class="batch-controls">
+                                        <button class="batch-btn minus">−</button>
+                                        <span class="batch-count" id="count-20">0</span>
+                                        <button class="batch-btn plus">+</button>
+                                    </div>
+                                </div>
+                                <div class="batch-item" data-size="25">
+                                    <div class="batch-size">25 см</div>
+                                    <div class="batch-controls">
+                                        <button class="batch-btn minus">−</button>
+                                        <span class="batch-count" id="count-25">0</span>
+                                        <button class="batch-btn plus">+</button>
+                                    </div>
+                                </div>
+                                <div class="batch-item" data-size="30">
+                                    <div class="batch-size">30 см</div>
+                                    <div class="batch-controls">
+                                        <button class="batch-btn minus">−</button>
+                                        <span class="batch-count" id="count-30">0</span>
+                                        <button class="batch-btn plus">+</button>
+                                    </div>
+                                </div>
+                                <div class="batch-item" data-size="35">
+                                    <div class="batch-size">35 см</div>
+                                    <div class="batch-controls">
+                                        <button class="batch-btn minus">−</button>
+                                        <span class="batch-count" id="count-35">0</span>
+                                        <button class="batch-btn plus">+</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card-actions">
+                                <button class="btn btn-secondary" id="resetDay">Сбросить</button>
+                                <button class="btn btn-primary" id="saveDay">Сохранить</button>
+                            </div>
+                        </div>
+
+                        <!-- Статистика за день -->
+                        <div class="card">
+                            <h2 class="card-title">ИТОГИ</h2>
+                            
+                            <div class="stats-summary">
+                                <div class="stat-row">
+                                    <span class="stat-label">Всего замесов:</span>
+                                    <span class="stat-value" id="totalBatches">0</span>
+                                </div>
+                            </div>
+
+                            <div class="distribution-bars">
+                                <div class="dist-item">
+                                    <span class="dist-label">20 см</span>
+                                    <div class="dist-bar">
+                                        <div class="dist-fill" id="dist-20" style="width: 0%"></div>
+                                    </div>
+                                    <span class="dist-count" id="distCount-20">0</span>
+                                </div>
+                                <div class="dist-item">
+                                    <span class="dist-label">25 см</span>
+                                    <div class="dist-bar">
+                                        <div class="dist-fill" id="dist-25" style="width: 0%"></div>
+                                    </div>
+                                    <span class="dist-count" id="distCount-25">0</span>
+                                </div>
+                                <div class="dist-item">
+                                    <span class="dist-label">30 см</span>
+                                    <div class="dist-bar">
+                                        <div class="dist-fill" id="dist-30" style="width: 0%"></div>
+                                    </div>
+                                    <span class="dist-count" id="distCount-30">0</span>
+                                </div>
+                                <div class="dist-item">
+                                    <span class="dist-label">35 см</span>
+                                    <div class="dist-bar">
+                                        <div class="dist-fill" id="dist-35" style="width: 0%"></div>
+                                    </div>
+                                    <span class="dist-count" id="distCount-35">0</span>
+                                </div>
+                            </div>
+
+                            <div class="earnings-section">
+                                <h3>ЗАРАБОТОК</h3>
+                                <div class="earnings-grid">
+                                    <div class="earning-item">
+                                        <span class="earning-label">Итого:</span>
+                                        <span class="earning-value" id="earningsTotal">0 ₽</span>
+                                    </div>
+                                    <div class="earning-item tax" id="taxRow">
+                                        <span class="earning-label">НДФЛ 13%:</span>
+                                        <span class="earning-value" id="earningsTax">0 ₽</span>
+                                    </div>
+                                    <div class="earning-item net">
+                                        <span class="earning-label">На руки:</span>
+                                        <span class="earning-value" id="earningsNet">0 ₽</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- История замесов -->
+                        <div class="card">
+                            <h2 class="card-title">ИСТОРИЯ</h2>
+                            
+                            <div class="history-filters">
+                                <div class="filter-tabs">
+                                    <button class="filter-tab active" data-filter="today">Сегодня</button>
+                                    <button class="filter-tab" data-filter="week">Неделя</button>
+                                    <button class="filter-tab" data-filter="month">Месяц</button>
+                                </div>
+                            </div>
+
+                            <div class="history-summary">
+                                <div class="summary-stat">
+                                    <span class="summary-label">Замесов:</span>
+                                    <span class="summary-value" id="historyBatches">0</span>
+                                </div>
+                                <div class="summary-stat">
+                                    <span class="summary-label">Заработано:</span>
+                                    <span class="summary-value" id="historyEarnings">0 ₽</span>
+                                </div>
+                            </div>
+
+                            <div class="history-list" id="batchesHistoryList">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Личный кабинет -->
+                <section class="page" id="profile">
+                    <div class="container">
+                        <div class="card profile-card">
+                            <div class="profile-header">
+                                <div class="profile-avatar" id="profileAvatar">👤</div>
+                                <div class="profile-info">
+                                    <h2 id="profileName">Пользователь</h2>
+                                    <p id="profileRole">Пользователь</p>
+                                    <p id="profileDate">С нами с...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h2 class="card-title">МОЯ СТАТИСТИКА</h2>
+                            
+                            <div class="profile-stats">
+                                <div class="profile-stat">
+                                    <span class="profile-stat-value" id="profileTotalDays">0</span>
+                                    <span class="profile-stat-label">Рабочих дней</span>
+                                </div>
+                                <div class="profile-stat">
+                                    <span class="profile-stat-value" id="profileTotalBatches">0</span>
+                                    <span class="profile-stat-label">Всего замесов</span>
+                                </div>
+                                <div class="profile-stat">
+                                    <span class="profile-stat-value" id="profileTotalEarnings">0 ₽</span>
+                                    <span class="profile-stat-label">Заработано</span>
+                                </div>
+                                <div class="profile-stat">
+                                    <span class="profile-stat-value" id="profileAverage">0 ₽</span>
+                                    <span class="profile-stat-label">Среднее в день</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h2 class="card-title">ЦЕЛИ</h2>
+                            
+                            <div class="goals-section">
+                                <div class="goal-item">
+                                    <label>Цель на месяц (замесы):</label>
+                                    <div class="goal-input">
+                                        <input type="number" id="monthlyBatchesGoal" value="300" min="0">
+                                        <span class="goal-current" id="monthlyBatchesCurrent">0/300</span>
+                                    </div>
+                                    <div class="goal-progress">
+                                        <div class="goal-bar" id="batchesGoalBar" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="goal-item">
+                                    <label>Цель на месяц (₽):</label>
+                                    <div class="goal-input">
+                                        <input type="number" id="monthlyEarningsGoal" value="50000" min="0">
+                                        <span class="goal-current" id="monthlyEarningsCurrent">0/50000 ₽</span>
+                                    </div>
+                                    <div class="goal-progress">
+                                        <div class="goal-bar earnings" id="earningsGoalBar" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                
+                                <button class="btn btn-primary" id="saveGoals">Сохранить цели</button>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h2 class="card-title">НАСТРОЙКИ ПРОФИЛЯ</h2>
+                            
+                            <div class="settings-group">
+                                <label class="setting-label">Ваше имя:</label>
+                                <input type="text" id="editName" placeholder="Ваше имя">
+                            </div>
+                            <div class="settings-group">
+                                <label class="setting-label">Email:</label>
+                                <input type="email" id="editEmail" placeholder="Ваш email">
+                            </div>
+                            <div class="settings-group">
+                                <label class="setting-label">Ставка за замес 20 см:</label>
+                                <input type="number" id="rate20" value="200" min="0">
+                            </div>
+                            <div class="settings-group">
+                                <label class="setting-label">Ставка за замес 25 см:</label>
+                                <input type="number" id="rate25" value="225" min="0">
+                            </div>
+                            <div class="settings-group">
+                                <label class="setting-label">Ставка за замес 30 см:</label>
+                                <input type="number" id="rate30" value="250" min="0">
+                            </div>
+                            <div class="settings-group">
+                                <label class="setting-label">Ставка за замес 35 см:</label>
+                                <input type="number" id="rate35" value="275" min="0">
+                            </div>
+                            <div class="settings-group">
+                                <label class="setting-label toggle-label">
+                                    <input type="checkbox" id="withTax" checked>
+                                    <span>Учитывать НДФЛ (13%)</span>
+                                </label>
+                            </div>
+                            <button class="btn btn-primary" id="saveProfile">Сохранить профиль</button>
+                        </div>
+
+                        <div class="card">
+                            <h2 class="card-title">ДАННЫЕ</h2>
+                            
+                            <div class="data-actions">
+                                <button class="btn btn-secondary" id="exportMyData">📥 Экспорт моих данных</button>
+                                <button class="btn btn-danger" id="deleteAccount">🗑️ Удалить аккаунт</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Админ-панель -->
+                <section class="page" id="admin">
+                    <div class="container">
+                        <div class="card">
+                            <h2 class="card-title">👨‍💼 АДМИНИСТРАТИВНАЯ ПАНЕЛЬ</h2>
+                            <p class="card-subtitle">Управление пользователями и статистика</p>
+                        </div>
+
+                        <div class="card">
+                            <h2 class="card-title">ОБЩАЯ СТАТИСТИКА</h2>
+                            
+                            <div class="overall-stats">
+                                <div class="overall-stat">
+                                    <span class="overall-value" id="adminTotalUsers">0</span>
+                                    <span class="overall-label">Пользователей</span>
+                                </div>
+                                <div class="overall-stat">
+                                    <span class="overall-value" id="adminTotalDays">0</span>
+                                    <span class="overall-label">Рабочих дней</span>
+                                </div>
+                                <div class="overall-stat">
+                                    <span class="overall-value" id="adminTotalBatches">0</span>
+                                    <span class="overall-label">Всего замесов</span>
+                                </div>
+                                <div class="overall-stat">
+                                    <span class="overall-value" id="adminTotalEarnings">0 ₽</span>
+                                    <span class="overall-label">Заработано</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h2 class="card-title">ПОЛЬЗОВАТЕЛИ</h2>
+                            
+                            <div class="users-list" id="usersList">
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h2 class="card-title">ДЕЙСТВИЯ</h2>
+                            
+                            <div class="data-actions">
+                                <button class="btn btn-secondary" id="exportAllData">📥 Экспорт всех данных</button>
+                                <button class="btn btn-danger" id="clearAllData">🗑️ Очистить все данные</button>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h2 class="card-title">КОД АДМИНИСТРАТОРА</h2>
+                            
+                            <div class="settings-group">
+                                <label class="setting-label">Изменить код:</label>
+                                <input type="text" id="adminCode" placeholder="Введите новый код">
+                            </div>
+                            <button class="btn btn-primary" id="saveAdminCode">Сохранить код</button>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- Модальное окно для просмотра пользователя -->
+            <div class="modal" id="userModal">
+                <div class="modal-content">
+                    <h3>Пользователь</h3>
+                    <div class="modal-body" id="userModalBody">
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn btn-secondary" id="closeUserModal">Закрыть</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Уведомление -->
+            <div class="toast" id="toast"></div>
+        </div>
+    </div>
+
+    <script src="chart.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
